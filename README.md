@@ -1,12 +1,34 @@
-- 👋 Hi, I’m @Sarthakkapadne
-- 👀 I’m interested in ARTIFICAL INTELLIGENCE, MACHINE LEARNING AND DATA SCIENCE TOO
-- 🌱 I’m currently learning Machine learning
-- 💞️ I’m looking to collaborate on ...
-- 📫 How to reach me 
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
+👋 Hi, I'm Sarthak Kapadne
+🎓 AI & Data Science Student | 🧠 Machine Learning Enthusiast | 📱 App & Web Developer
 
-<!---
-Sarthakkapadne/Sarthakkapadne is a ✨ special ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-You can click the Preview link to take a look at your changes.
---->
+I’m passionate about building intelligent systems, training machine learning models, and creating useful applications. My focus is on AI, Machine Learning, Data Science, Android development, and Python-based projects.
+
+👀 Interests
+Artificial Intelligence
+Machine Learning
+Data Science
+App Development (Android)
+Web Development
+Model Building & Automation
+
+🌱 Currently Learning
+Machine Learning Algorithms
+Data Preprocessing & Model Evaluation
+Android Development (Java)
+Python for Data Science
+
+💼 Looking to Collaborate On
+ML Projects
+AI-based tools
+Android Apps
+Data Science Projects
+Beginner-friendly open-source contributions
+
+📫 How to Reach Me
+Email: sarthakkapadne6086@gmail.com
+LinkedIn: www.linkedin.com/in/sarthak-kapadne
+
+Location: Pune, India
+
+⚡ Fun Fact
+I love explaining concepts simply — teaching helps me learn even faster!
