@@ -22,7 +22,7 @@ ML Projects
 AI-based tools
 Android Apps
 Data Science Projects
-Beginner-friendly open-source contributions
+open-source contributions
 
 📫 How to Reach Me
 Email: sarthakkapadne6086@gmail.com
