@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/hero-banner.svg" alt="Sarthak Kapadne — Backend, Applied AI, and Open-Source Engineer" width="100%" />
+<img src="./assets/hero-banner.svg?v=2" alt="Sarthak Kapadne — Backend, Applied AI, and Open-Source Engineer" width="100%" />
 
 <br /><br />
 
@@ -19,7 +19,7 @@
 
 <br />
 
-> **About me:** I'm **Sarthak Kapadne**, a 3rd-year B.E. **AI & Data Science** student at ADYPSOE, Pune (`2028`) and an **open-source contributor to ELIXIR On-Cloud**. I focus on **backend systems, reliability, applied AI guardrails, and developer tooling** — moving fast without cutting corners on testing or failure handling. Outside code, I served as Operations Lead at **AWS Cloud Club ADYPSOE**, won **1st Place at Kurukshetra '26 (National Hackathon)**, and love turning messy real-world workflows into predictable software.
+> **About me:** I'm **Sarthak Kapadne**, a 3rd-year B.E. **AI & Data Science** student at ADYPSOE, Pune (`2028`) and an **open-source contributor to ELIXIR On-Cloud**. I focus on **backend systems, reliability, applied AI guardrails, and developer tooling** — moving fast without cutting corners on testing or failure handling. Outside code, I served as Operations Lead at **AWS Cloud Club ADYPSOE**, am a **National Hackathon Winner (1st Place)**, and love turning messy real-world workflows into predictable software.
 
 <br />
 
@@ -43,7 +43,7 @@
 | Repository | Stack | Engineering Highlight |
 | :--- | :--- | :--- |
 | **[`briefready`](https://github.com/Sarthakkapadne/briefready)** | `Next.js 15` `TS` `Zod` `Bun` | Evidence-locked brief builder — PII masking, prompt-injection quarantine, verbatim quote lock, skeptic rule & 28 golden eval cases |
-| **[`CODE_APEX_KURUKSHETRA`](https://github.com/Sarthakkapadne/CODE_APEX_KURUKSHETRA)** | `FastAPI` `Next.js` `Chrome Ext` | **Winner — National Hackathon #1 (Kurukshetra '26):** LexPort cross-border compliance engine with deterministic US/UK/EU/CA/JP rules & SHA-256 hash chain |
+| **[`LexPort`](https://github.com/Sarthakkapadne/CODE_APEX_KURUKSHETRA)** | `FastAPI` `Next.js` `Chrome Ext` | **National Hackathon Winner (#1):** Cross-border compliance engine with deterministic US/UK/EU/CA/JP rules & SHA-256 hash chain |
 | **[`DownLinkOS2`](https://github.com/Sarthakkapadne/DownLinkOS2)** | `FastAPI` `OR-Tools` `Three.js` | ORBITOPS satellite downlink scheduler — CP-SAT `AddNoOverlap` exclusivity, ±270° cable-wrap checks & 5-invariant validator |
 | **[`rest-graphql-api-test-framework`](https://github.com/Sarthakkapadne/rest-graphql-api-test-framework)** | `Python` `Pytest` `GraphQL` | 77 parameterized REST & GraphQL contract tests, JSON Schema checks, Jira P1–P4 severity plugin & GitHub Actions CI |
 | **[`saucedemo-playwright-selenium-e2e`](https://github.com/Sarthakkapadne/saucedemo-playwright-selenium-e2e)** | `Python` `Playwright` `Selenium` | Dual-engine E2E automation suite using Page Object Model (POM), Allure reports & GitHub Actions CI |
@@ -57,6 +57,10 @@
 <summary><b>1. QuickSell — Distributed WhatsApp Quote Engine</b> <code>private</code></summary>
 
 <br />
+
+<img src="./assets/arch-quicksell.svg?v=1" alt="QuickSell Architecture Diagram" width="100%" />
+
+<br /><br />
 
 - **Problem:** Travel agents manually built multi-tier hotel & cab quotes inside WhatsApp chats, taking hours per lead and frequently mispricing or losing track of requests.
 - **Why it matters:** Slow replies drop active buyers; duplicate webhooks or rapid double-taps corrupt multi-step conversations; uncached LLM lookups inflate latency and API cost.
@@ -73,6 +77,10 @@
 <summary><b>2. PI Holidays — Live Travel CRM & Operations Platform</b> <code>live · private repo</code></summary>
 
 <br />
+
+<img src="./assets/arch-piholidays.svg?v=1" alt="PI Holidays Architecture Diagram" width="100%" />
+
+<br /><br />
 
 - **Problem:** A growing travel agency ran bookings across spreadsheets and legacy MySQL queries that broke under scale, while staff risked overwriting manual price edits during bulk re-imports.
 - **Why it matters:** Production downtime halts active bookings; external geocoding or LLM rate limits stall itinerary generation; destructive imports corrupt revenue records.
@@ -119,7 +127,7 @@
 
 <br />
 
-<img src="./assets/contributions.svg" alt="Live GitHub Contributions Dashboard — Apr to Dec 2026 (Auto-Updated Daily)" width="100%" />
+<img src="./assets/contributions.svg?v=2" alt="Live GitHub Contributions Dashboard — Apr to Dec 2026 (Auto-Updated Daily)" width="100%" />
 
 <br />
 
