@@ -127,7 +127,11 @@
 
 <br />
 
-<img src="./assets/contributions.svg?v=5" alt="Live GitHub Contributions Fighter Jet View — 2026 (Auto-Updated Daily)" width="100%" />
+<div align="center">
+  <img src="./assets/contributions.svg?v=6" alt="2026 GitHub Contributions & Active Days" width="100%" />
+  <br />
+  <img src="./assets/space-shooter.gif?v=1" alt="GitHub Space Shooter Contributions Animation" width="100%" />
+</div>
 
 <br />
 
