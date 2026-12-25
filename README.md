@@ -23,10 +23,6 @@
 
 <br />
 
-<img src="./assets/contributions.svg" alt="Live GitHub Contributions & Streak Dashboard (Auto-Updated Daily)" width="100%" />
-
-<br />
-
 <img src="./assets/section-oss.svg" alt="Merged Open-Source Pull Requests" width="100%" />
 
 | Ecosystem | Pull Request | Summary | Merged |
@@ -120,6 +116,10 @@
 ![Pytest](https://img.shields.io/badge/Pytest-161B22?style=flat-square&logo=pytest&logoColor=38BDF8&labelColor=0D1117)
 
 </div>
+
+<br />
+
+<img src="./assets/contributions.svg" alt="Live GitHub Contributions Dashboard — Apr to Dec 2026 (Auto-Updated Daily)" width="100%" />
 
 <br />
 
