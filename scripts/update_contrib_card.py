@@ -19,7 +19,7 @@ from pathlib import Path
 
 USERNAME = os.environ.get("GH_USERNAME", "Sarthakkapadne")
 OUTPUT_PATH = Path(os.environ.get("OUTPUT_PATH", "assets/contributions.svg"))
-START_DATE = os.environ.get("START_DATE", "2026-04-01")
+START_DATE = os.environ.get("START_DATE", "2026-01-01")
 END_DATE = os.environ.get("END_DATE", "2026-12-31")
 
 # GitHub dark-terminal green ramp matching hero-banner.svg palette
@@ -152,17 +152,17 @@ def render_svg(days: list[dict], stats: dict, username: str) -> str:
         row = pos % 7
         cells.append((col, row, d))
 
-    num_cols = max((c for c, _, _ in cells), default=39) + 1
-    cell_size = 16
-    gap = 4
+    num_cols = max((c for c, _, _ in cells), default=52) + 1
+    cell_size = 12
+    gap = 3
     step = cell_size + gap
     grid_w = num_cols * step - gap
     grid_h = 7 * step - gap
 
     svg_w = 920
-    svg_h = 286
+    svg_h = 256
     grid_x = (svg_w - grid_w) / 2
-    grid_y = 114
+    grid_y = 116
 
     months_seen: set[tuple[int, int]] = set()
     month_labels: list[str] = []
@@ -191,8 +191,8 @@ def render_svg(days: list[dict], stats: dict, username: str) -> str:
         stroke = "#21262D" if lvl == 0 else "#0D1117"
         tip = html.escape(f"{d['date']}: {d['count']} contribution{'s' if d['count'] != 1 else ''}")
         rects.append(
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="3.2" '
-            f'fill="{fill}" stroke="{stroke}" stroke-width="0.7"><title>{tip}</title></rect>'
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="2.5" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="0.6"><title>{tip}</title></rect>'
         )
         if lvl > 0:
             active_coords.append((x + cell_size / 2, y + cell_size / 2))
@@ -214,7 +214,7 @@ def render_svg(days: list[dict], stats: dict, username: str) -> str:
 
     # Only 2 clean stat cards: Contributions & Active Days
     cards = [
-        ("CONTRIBUTIONS (APR – DEC 2026)", str(stats["total"]), "#39D353"),
+        ("CONTRIBUTIONS (2026)", str(stats["total"]), "#39D353"),
         ("ACTIVE DAYS", str(stats["active_days"]), "#38BDF8"),
     ]
     card_w = 270
@@ -234,18 +234,18 @@ def render_svg(days: list[dict], stats: dict, username: str) -> str:
 
     legend_x = svg_w - 42 - (5 * 12 + 4 * 3)
     legend_els = [
-        f'<text x="{legend_x - 32}" y="270" class="mono" font-size="9.5" fill="#8B949E">Less</text>'
+        f'<text x="{legend_x - 32}" y="240" class="mono" font-size="9.5" fill="#8B949E">Less</text>'
     ]
     for i in range(5):
         lx = legend_x + i * 15
         legend_els.append(
-            f'<rect x="{lx}" y="260" width="11" height="11" rx="2.5" fill="{LEVEL_COLORS[i]}" stroke="#30363D" stroke-width="0.6"/>'
+            f'<rect x="{lx}" y="230" width="11" height="11" rx="2.5" fill="{LEVEL_COLORS[i]}" stroke="#30363D" stroke-width="0.6"/>'
         )
     legend_els.append(
-        f'<text x="{legend_x + 5 * 15 + 4}" y="270" class="mono" font-size="9.5" fill="#8B949E">More</text>'
+        f'<text x="{legend_x + 5 * 15 + 4}" y="240" class="mono" font-size="9.5" fill="#8B949E">More</text>'
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w} {svg_h}" width="{svg_w}" height="{svg_h}" role="img" aria-label="GitHub contributions from April to December 2026 for {html.escape(username)}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w} {svg_h}" width="{svg_w}" height="{svg_h}" role="img" aria-label="GitHub contributions for 2026 for {html.escape(username)}">
   <style>
     .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }}
     @keyframes scan {{
@@ -266,7 +266,7 @@ def render_svg(days: list[dict], stats: dict, username: str) -> str:
   <path d="M 2 14 Q 2 2 14 2 L {svg_w - 14} 2 Q {svg_w - 2} 2 {svg_w - 2} 14 L {svg_w - 2} 34 L 2 34 Z" fill="#161B22"/>
   <line x1="2" y1="34" x2="{svg_w - 2}" y2="34" stroke="#30363D" stroke-width="1"/>
   <text x="18" y="22" class="mono" font-size="11.5" fill="#3FB950" font-weight="700">$</text>
-  <text x="32" y="22" class="mono" font-size="11.5" fill="#E6EDF3" font-weight="600">contrib-graph --user {html.escape(username)} --from 2026-04 --to 2026-12</text>
+  <text x="32" y="22" class="mono" font-size="11.5" fill="#E6EDF3" font-weight="600">contrib-graph --user {html.escape(username)} --year 2026</text>
   <circle cx="{svg_w - 134}" cy="18" r="3" fill="#39D353" class="led"/>
   <text x="{svg_w - 125}" y="21.5" class="mono" font-size="9.5" fill="#39D353" font-weight="600">DAILY CRON ACTIVE</text>
 
@@ -284,7 +284,7 @@ def render_svg(days: list[dict], stats: dict, username: str) -> str:
   {snake_svg}
 
   <!-- Footer Metadata & Legend -->
-  <text x="42" y="270" class="mono" font-size="9.5" fill="#8B949E">AUTO-UPDATED: {updated_str}  ·  {stats['start_date']} → {stats['end_date']}</text>
+  <text x="42" y="240" class="mono" font-size="9.5" fill="#8B949E">AUTO-UPDATED: {updated_str}  ·  {stats['start_date']} → {stats['end_date']}</text>
   {''.join(legend_els)}
 </svg>
 """

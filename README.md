@@ -127,7 +127,7 @@
 
 <br />
 
-<img src="./assets/contributions.svg?v=2" alt="Live GitHub Contributions Dashboard — Apr to Dec 2026 (Auto-Updated Daily)" width="100%" />
+<img src="./assets/contributions.svg?v=3" alt="Live GitHub Contributions Dashboard — 2026 (Auto-Updated Daily)" width="100%" />
 
 <br />
 
