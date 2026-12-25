@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/hero-banner.svg" alt="Sarthak Kapadne — Backend, Applied AI, and Open-Source Contributor" width="100%" />
+<img src="./assets/hero-banner.svg" alt="Sarthak Kapadne — Backend, Applied AI, and Open-Source Engineer" width="100%" />
 
 <br /><br />
 
@@ -16,6 +16,14 @@
 <img src="https://img.shields.io/badge/BASE-Pune%2C%20India-161B22?style=flat-square&labelColor=0D1117&color=D29922" alt="Location: Pune, India" />
 
 </div>
+
+<br />
+
+> **About me:** I'm **Sarthak Kapadne**, a 3rd-year B.E. **AI & Data Science** student at ADYPSOE, Pune (`2028`) and an **open-source contributor to ELIXIR On-Cloud**. I focus on **backend systems, reliability, applied AI guardrails, and developer tooling** — moving fast without cutting corners on testing or failure handling. Outside code, I served as Operations Lead at **AWS Cloud Club ADYPSOE**, won **1st Place at Kurukshetra '26 (National Hackathon)**, and love turning messy real-world workflows into predictable software.
+
+<br />
+
+<img src="./assets/contributions.svg" alt="Live GitHub Contributions & Streak Dashboard (Auto-Updated Daily)" width="100%" />
 
 <br />
 
@@ -39,7 +47,7 @@
 | Repository | Stack | Engineering Highlight |
 | :--- | :--- | :--- |
 | **[`briefready`](https://github.com/Sarthakkapadne/briefready)** | `Next.js 15` `TS` `Zod` `Bun` | Evidence-locked brief builder — PII masking, prompt-injection quarantine, verbatim quote lock, skeptic rule & 28 golden eval cases |
-| **[`CODE_APEX_KURUKSHETRA`](https://github.com/Sarthakkapadne/CODE_APEX_KURUKSHETRA)** | `FastAPI` `Next.js` `Chrome Ext` | **1st Place National (Kurukshetra '26):** LexPort compliance engine with deterministic US/UK/EU/CA/JP rules & SHA-256 hash chain |
+| **[`CODE_APEX_KURUKSHETRA`](https://github.com/Sarthakkapadne/CODE_APEX_KURUKSHETRA)** | `FastAPI` `Next.js` `Chrome Ext` | **Winner — National Hackathon #1 (Kurukshetra '26):** LexPort cross-border compliance engine with deterministic US/UK/EU/CA/JP rules & SHA-256 hash chain |
 | **[`DownLinkOS2`](https://github.com/Sarthakkapadne/DownLinkOS2)** | `FastAPI` `OR-Tools` `Three.js` | ORBITOPS satellite downlink scheduler — CP-SAT `AddNoOverlap` exclusivity, ±270° cable-wrap checks & 5-invariant validator |
 | **[`rest-graphql-api-test-framework`](https://github.com/Sarthakkapadne/rest-graphql-api-test-framework)** | `Python` `Pytest` `GraphQL` | 77 parameterized REST & GraphQL contract tests, JSON Schema checks, Jira P1–P4 severity plugin & GitHub Actions CI |
 | **[`saucedemo-playwright-selenium-e2e`](https://github.com/Sarthakkapadne/saucedemo-playwright-selenium-e2e)** | `Python` `Playwright` `Selenium` | Dual-engine E2E automation suite using Page Object Model (POM), Allure reports & GitHub Actions CI |
@@ -49,17 +57,47 @@
 
 <img src="./assets/section-systems.svg" alt="Production and Private Systems" width="100%" />
 
-```text
-├── quickSell     [private]   Next.js 14 · Upstash Redis · PostgreSQL · React-PDF
-│                             WhatsApp quote bot with atomic Redis SET NX webhook dedup,
-│                             per-user mutex lock, 19-state FSM, canonical 7-day distance
-│                             cache, and provider-agnostic Twilio/Meta adapter.
-│
-└── pi-holidays   [live]      Node.js · Express 5 · PostgreSQL · Firebase Admin
-                              Travel CRM & booking platform (70 Express routes), MySQL→Postgres
-                              adapter shim, DB-backed geocoding cache with retry backoff,
-                              3-tier Gemini fallback, and idempotent ON CONFLICT Excel imports.
-```
+<details open>
+<summary><b>1. QuickSell — Distributed WhatsApp Quote Engine</b> <code>private</code></summary>
+
+<br />
+
+- **Problem:** Travel agents manually built multi-tier hotel & cab quotes inside WhatsApp chats, taking hours per lead and frequently mispricing or losing track of requests.
+- **Why it matters:** Slow replies drop active buyers; duplicate webhooks or rapid double-taps corrupt multi-step conversations; uncached LLM lookups inflate latency and API cost.
+- **Solution & Architecture:**
+  - **19-state finite state machine** persisted in **Upstash Redis** behind a **provider-agnostic BSP adapter** (`Twilio` ↔ `Meta WhatsApp Cloud API`).
+  - **Atomic `SET NX` webhook deduplication** (fail-open on Redis network error) + **per-user distributed mutex locks** to serialize concurrent messages.
+  - **Canonical symmetric cache keys** (7-day TTL) so bidirectional routes share one cached distance estimate, plus **serverless Redis PDF caching** (2-hr TTL) for cross-container delivery without paid object storage.
+  - **Pure-function 4×N pricing matrix** enforcing a strict completeness invariant — never emits silent partial quotes when any tier/destination is missing.
+- **Tech:** `Next.js 14` · `TypeScript` · `Upstash Redis` · `PostgreSQL` · `React-PDF` · `Twilio / Meta Cloud API` · `Gemini API`
+
+</details>
+
+<details open>
+<summary><b>2. PI Holidays — Live Travel CRM & Operations Platform</b> <code>live · private repo</code></summary>
+
+<br />
+
+- **Problem:** A growing travel agency ran bookings across spreadsheets and legacy MySQL queries that broke under scale, while staff risked overwriting manual price edits during bulk re-imports.
+- **Why it matters:** Production downtime halts active bookings; external geocoding or LLM rate limits stall itinerary generation; destructive imports corrupt revenue records.
+- **Solution & Architecture:**
+  - Built a **70-route Express 5 CRM & booking backend** powered by a **zero-rewrite MySQL → PostgreSQL adapter shim** (parameter translation, pooled connections, and automatic `RETURNING id` handling).
+  - **Idempotent bulk Excel ingestion** using `ON CONFLICT` upserts so re-uploads update records safely without duplicating or losing manual state.
+  - **DB-backed geocoding cache with retry backoff** to cut redundant Nominatim API calls + a **3-tier Gemini model fallback cascade** for automatic failover on `429` / `503` upstream limits.
+  - **Soft-delete recycle bin with hourly background purge**, **Firebase Admin ID-token verification**, and **Cloudinary** media offloading.
+- **Tech:** `Node.js` · `Express 5` · `PostgreSQL` · `Firebase Admin` · `Cloudinary` · `Gemini API` · `Multer / XLSX`
+
+</details>
+
+<details>
+<summary><b>3. Additional Private Builds — SecureMailScope &amp; BioAttend</b></summary>
+
+<br />
+
+- **SecureMailScope** *(SIH26159 · `Python` `React` `PCAP`)* — Cryptographic security posture assessment for SMTP/IMAP/POP3 with packet-capture parsing, STARTTLS state machine tracking, and NIST SP 800-52 Rev2 baseline checks.
+- **BioAttend** *(`FastAPI` `Python` `OpenCV` `Docker`)* — Containerized facial-recognition attendance & security service deployed with cloud API + web scanner/dashboard interfaces.
+
+</details>
 
 <br />
 
