@@ -127,7 +127,7 @@
 
 <br />
 
-<img src="./assets/contributions.svg?v=4" alt="Live GitHub Contributions Dashboard — 2026 (Auto-Updated Daily)" width="100%" />
+<img src="./assets/contributions.svg?v=5" alt="Live GitHub Contributions Fighter Jet View — 2026 (Auto-Updated Daily)" width="100%" />
 
 <br />
 

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Generate a terminal-themed GitHub contributions heatmap (Apr–Dec) SVG.
+"""Generate a clean dark-void GitHub contributions SVG with a sweeping fighter-jet animation.
 
-Shows ONLY Contributions count and Active Days (no streaks), real green cells,
-a subtle animated scanner beam, and a glowing bot dot moving across active commits.
-Fetches via GitHub GraphQL (if GITHUB_TOKEN is set) with public HTML fallback.
+Features:
+- Exact full-year 2026 (Jan–Dec) real green contribution grid (live via GitHub GraphQL, public HTML fallback).
+- ONLY 2 clean stat cards: CONTRIBUTIONS (2026) and ACTIVE DAYS. No streaks, no "DAILY CRON ACTIVE" badge.
+- Minimal geometric fighter jet gliding beneath the grid, firing laser beams straight up at real active
+  columns — flashing & clearing the green blocks it hits, then cleanly respawning each loop.
+- Pure CSS/SMIL SVG (works natively inside GitHub READMEs, zero JS, zero external servers).
 """
 
 from __future__ import annotations
@@ -22,7 +25,6 @@ OUTPUT_PATH = Path(os.environ.get("OUTPUT_PATH", "assets/contributions.svg"))
 START_DATE = os.environ.get("START_DATE", "2026-01-01")
 END_DATE = os.environ.get("END_DATE", "2026-12-31")
 
-# GitHub dark-terminal green ramp matching hero-banner.svg palette
 LEVEL_COLORS = {
     0: "#161B22",
     1: "#0E4429",
@@ -141,6 +143,10 @@ def compute_stats(days: list[dict]) -> dict:
     }
 
 
+def _kt(val: float) -> str:
+    return f"{max(0.0, min(1.0, val)):.4f}"
+
+
 def render_svg(days: list[dict], stats: dict, username: str) -> str:
     days_sorted = sorted(days, key=lambda d: d["date"])
     first_date = dt.date.fromisoformat(days_sorted[0]["date"])
@@ -160,13 +166,15 @@ def render_svg(days: list[dict], stats: dict, username: str) -> str:
     grid_h = 7 * step - gap
 
     svg_w = 920
-    svg_h = 256
+    svg_h = 286
     grid_x = (svg_w - grid_w) / 2
-    grid_y = 116
+    grid_y = 100
+    jet_y = grid_y + grid_h + 34  # flight deck below the green blocks
 
+    # Month labels (minimal, muted)
     months_seen: set[tuple[int, int]] = set()
     month_labels: list[str] = []
-    last_label_col = -3
+    last_label_col = -4
     for col, row, d in cells:
         if row != 0:
             continue
@@ -177,47 +185,95 @@ def render_svg(days: list[dict], stats: dict, username: str) -> str:
             last_label_col = col
             mx = grid_x + col * step
             month_labels.append(
-                f'<text x="{mx:.1f}" y="{grid_y - 9}" class="mono" font-size="10.5" fill="#8B949E">'
+                f'<text x="{mx:.1f}" y="{grid_y - 9}" class="mono" font-size="9.5" fill="#6E7681">'
                 f"{dt_obj.strftime('%b')}</text>"
             )
 
+    # Loop timing: jet sweeps across 0 -> 0.80 of 14s loop, holds/respawns 0.80 -> 1.00
+    loop_dur = 14.0
+    sweep_end = 0.80
+    respawn_start = 0.90
+    respawn_end = 0.96
+
+    # Map each active column to its hit time when the jet passes directly underneath
+    active_by_col: dict[int, list[tuple[int, dict]]] = {}
+    for col, row, d in cells:
+        if int(d["level"]) > 0:
+            active_by_col.setdefault(col, []).append((row, d))
+
+    # Build grid cells (green blocks fade & pop when hit by the jet's laser, then respawn!)
     rects: list[str] = []
-    active_coords: list[tuple[float, float]] = []
+    lasers: list[str] = []
     for col, row, d in cells:
         x = grid_x + col * step
         y = grid_y + row * step
         lvl = int(d["level"])
         fill = LEVEL_COLORS.get(lvl, LEVEL_COLORS[0])
-        stroke = "#21262D" if lvl == 0 else "#0D1117"
         tip = html.escape(f"{d['date']}: {d['count']} contribution{'s' if d['count'] != 1 else ''}")
-        rects.append(
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="2.5" '
-            f'fill="{fill}" stroke="{stroke}" stroke-width="0.6"><title>{tip}</title></rect>'
+
+        if lvl == 0:
+            rects.append(
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="2.5" '
+                f'fill="{fill}" opacity="0.55"><title>{tip}</title></rect>'
+            )
+        else:
+            frac = col / max(1, num_cols - 1)
+            t_hit = frac * sweep_end
+            # Stagger row disappearance bottom->top by a tiny 0.008 so it looks blasted upward!
+            t_row = t_hit + (6 - row) * 0.004
+            t0 = max(0.0, t_row - 0.004)
+            t1 = t_row
+            t2 = min(respawn_start - 0.01, t_row + 0.018)
+            rects.append(
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="2.5" fill="{fill}">'
+                f'<title>{tip}</title>'
+                f'<animate attributeName="opacity" dur="{loop_dur:.1f}s" repeatCount="indefinite" '
+                f'keyTimes="0;{_kt(t0)};{_kt(t1)};{_kt(t2)};{_kt(respawn_start)};{_kt(respawn_end)};1" '
+                f'values="1;1;0.95;0;0;1;1" />'
+                f'<animate attributeName="fill" dur="{loop_dur:.1f}s" repeatCount="indefinite" '
+                f'keyTimes="0;{_kt(t0)};{_kt(t1)};{_kt(t2)};{_kt(respawn_end)};1" '
+                f'values="{fill};{fill};#F0F6FC;{fill};{fill};{fill}" />'
+                f"</rect>"
+            )
+
+    # Emit crisp vertical laser beams firing from the jet up to the topmost active cell in each active column
+    for col, items in sorted(active_by_col.items()):
+        top_row = min(r for r, _ in items)
+        cx = grid_x + col * step + cell_size / 2
+        y_top = grid_y + top_row * step
+        y_bot = jet_y - 16
+        frac = col / max(1, num_cols - 1)
+        t_fire = frac * sweep_end
+        t_pre = max(0.0, t_fire - 0.004)
+        t_peak = t_fire + 0.002
+        t_end = min(sweep_end + 0.05, t_fire + 0.022)
+        lasers.append(
+            f'<line x1="{cx:.1f}" y1="{y_bot:.1f}" x2="{cx:.1f}" y2="{y_top:.1f}" '
+            f'stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0">'
+            f'<animate attributeName="opacity" dur="{loop_dur:.1f}s" repeatCount="indefinite" '
+            f'keyTimes="0;{_kt(t_pre)};{_kt(t_peak)};{_kt(t_end)};1" '
+            f'values="0;0;0.95;0;0" />'
+            f"</line>"
+            f'<circle cx="{cx:.1f}" cy="{y_top + cell_size / 2:.1f}" r="3" fill="#F0F6FC" opacity="0">'
+            f'<animate attributeName="opacity" dur="{loop_dur:.1f}s" repeatCount="indefinite" '
+            f'keyTimes="0;{_kt(t_pre)};{_kt(t_peak)};{_kt(t_end)};1" '
+            f'values="0;0;1;0;0" />'
+            f'<animate attributeName="r" dur="{loop_dur:.1f}s" repeatCount="indefinite" '
+            f'keyTimes="0;{_kt(t_pre)};{_kt(t_peak)};{_kt(t_end)};1" '
+            f'values="2;2;9;2;2" />'
+            f"</circle>"
         )
-        if lvl > 0:
-            active_coords.append((x + cell_size / 2, y + cell_size / 2))
 
-    snake_svg = ""
-    if len(active_coords) >= 2:
-        pts = active_coords[-24:] if len(active_coords) > 24 else active_coords
-        path_d = "M " + " L ".join(f"{px:.1f} {py:.1f}" for px, py in pts)
-        snake_svg = f"""
-  <path d="{path_d}" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-opacity="0.35" stroke-dasharray="3 4" stroke-linecap="round"/>
-  <circle r="4.6" fill="#38BDF8" stroke="#F0F6FC" stroke-width="1.3">
-    <animateMotion dur="9s" repeatCount="indefinite" path="{path_d}" />
-  </circle>
-  <circle r="8.2" fill="#38BDF8" fill-opacity="0.22">
-    <animateMotion dur="9s" repeatCount="indefinite" path="{path_d}" />
-  </circle>"""
+    # Jet motion X range: sweeps left edge -> right edge across sweep_end, resets smoothly while invisible
+    x_start = grid_x + cell_size / 2
+    x_end = grid_x + (num_cols - 1) * step + cell_size / 2
 
-    updated_str = dt.datetime.now(dt.timezone.utc).strftime("%d %b %Y · %H:%M UTC")
-
-    # Only 2 clean stat cards: Contributions & Active Days
+    # Only 2 clean stat cards: Contributions & Active Days (no streaks!)
     cards = [
         ("CONTRIBUTIONS (2026)", str(stats["total"]), "#39D353"),
         ("ACTIVE DAYS", str(stats["active_days"]), "#38BDF8"),
     ]
-    card_w = 270
+    card_w = 240
     card_gap = 20
     total_cards_w = len(cards) * card_w + (len(cards) - 1) * card_gap
     cards_start_x = (svg_w - total_cards_w) / 2
@@ -225,66 +281,80 @@ def render_svg(days: list[dict], stats: dict, username: str) -> str:
     for idx, (label, val, color) in enumerate(cards):
         cx = cards_start_x + idx * (card_w + card_gap)
         card_els.append(
-            f'<g transform="translate({cx:.1f}, 46)">'
-            f'<rect x="0" y="0" width="{card_w}" height="46" rx="9" fill="#161B22" stroke="#30363D" stroke-width="1"/>'
-            f'<text x="16" y="18" class="mono" font-size="9.5" fill="#8B949E" letter-spacing="0.6">{label}</text>'
-            f'<text x="16" y="37" class="mono" font-size="18" font-weight="700" fill="{color}">{val}</text>'
+            f'<g transform="translate({cx:.1f}, 24)">'
+            f'<rect x="0" y="0" width="{card_w}" height="46" rx="10" fill="#161B22" stroke="#30363D" stroke-width="1"/>'
+            f'<text x="16" y="18" class="mono" font-size="9.2" fill="#8B949E" letter-spacing="0.6">{label}</text>'
+            f'<text x="16" y="38" class="mono" font-size="18" font-weight="700" fill="{color}">{val}</text>'
             f"</g>"
         )
 
-    legend_x = svg_w - 42 - (5 * 12 + 4 * 3)
+    updated_str = dt.datetime.now(dt.timezone.utc).strftime("%d %b %Y")
+
+    # Minimal subtle legend bottom-right
+    legend_x = svg_w - 60 - (5 * 12 + 4 * 3)
     legend_els = [
-        f'<text x="{legend_x - 32}" y="240" class="mono" font-size="9.5" fill="#8B949E">Less</text>'
+        f'<text x="{legend_x - 30}" y="270" class="mono" font-size="9" fill="#6E7681">Less</text>'
     ]
     for i in range(5):
         lx = legend_x + i * 15
         legend_els.append(
-            f'<rect x="{lx}" y="230" width="11" height="11" rx="2.5" fill="{LEVEL_COLORS[i]}" stroke="#30363D" stroke-width="0.6"/>'
+            f'<rect x="{lx}" y="261" width="10" height="10" rx="2" fill="{LEVEL_COLORS[i]}"/>'
         )
     legend_els.append(
-        f'<text x="{legend_x + 5 * 15 + 4}" y="240" class="mono" font-size="9.5" fill="#8B949E">More</text>'
+        f'<text x="{legend_x + 5 * 15 + 3}" y="270" class="mono" font-size="9" fill="#6E7681">More</text>'
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w} {svg_h}" width="{svg_w}" height="{svg_h}" role="img" aria-label="GitHub contributions for 2026 for {html.escape(username)}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w} {svg_h}" width="{svg_w}" height="{svg_h}" role="img" aria-label="GitHub 2026 contributions arcade view for {html.escape(username)}">
   <style>
     .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }}
-    @keyframes scan {{
-      0% {{ transform: translateX(0px); opacity: 0; }}
-      10% {{ opacity: 0.25; }}
-      90% {{ opacity: 0.25; }}
-      100% {{ transform: translateX({grid_w:.1f}px); opacity: 0; }}
-    }}
-    @keyframes ledPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.4; }} }}
-    .scan {{ animation: scan 7s linear infinite; }}
-    .led {{ animation: ledPulse 2s ease-in-out infinite; }}
+    @keyframes flame {{ 0%, 100% {{ opacity: 0.95; }} 50% {{ opacity: 0.45; }} }}
+    .flame {{ animation: flame 0.25s linear infinite; }}
   </style>
 
-  <!-- Outer Frame -->
-  <rect x="2" y="2" width="{svg_w - 4}" height="{svg_h - 4}" rx="12" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+  <!-- Clean Dark Void Canvas (no busy borders/chrome) -->
+  <rect x="0" y="0" width="{svg_w}" height="{svg_h}" rx="14" fill="#0D1117"/>
 
-  <!-- Header Bar -->
-  <path d="M 2 14 Q 2 2 14 2 L {svg_w - 14} 2 Q {svg_w - 2} 2 {svg_w - 2} 14 L {svg_w - 2} 34 L 2 34 Z" fill="#161B22"/>
-  <line x1="2" y1="34" x2="{svg_w - 2}" y2="34" stroke="#30363D" stroke-width="1"/>
-  <text x="18" y="22" class="mono" font-size="11.5" fill="#3FB950" font-weight="700">$</text>
-  <text x="32" y="22" class="mono" font-size="11.5" fill="#E6EDF3" font-weight="600">contrib-graph --user {html.escape(username)} --year 2026</text>
-  <circle cx="{svg_w - 134}" cy="18" r="3" fill="#39D353" class="led"/>
-  <text x="{svg_w - 125}" y="21.5" class="mono" font-size="9.5" fill="#39D353" font-weight="600">DAILY CRON ACTIVE</text>
+  <!-- Subtle distant star specks in the void -->
+  <circle cx="96" cy="42" r="1" fill="#8B949E" opacity="0.35"/>
+  <circle cx="826" cy="54" r="1.2" fill="#38BDF8" opacity="0.3"/>
+  <circle cx="48" cy="236" r="1" fill="#8B949E" opacity="0.3"/>
+  <circle cx="878" cy="218" r="1.1" fill="#3FB950" opacity="0.3"/>
 
-  <!-- Stat Cards (Contributions & Active Days only) -->
+  <!-- 2 Clean Stat Cards -->
   {''.join(card_els)}
 
   <!-- Month Labels -->
   {''.join(month_labels)}
 
-  <!-- Contribution Heatmap Grid -->
+  <!-- Contribution Heatmap Blocks (blast & respawn) -->
   {''.join(rects)}
 
-  <!-- Subtle Animated Scanner + Bot Path Across Active Commits -->
-  <rect x="{grid_x:.1f}" y="{grid_y - 2:.1f}" width="3" height="{grid_h + 4:.1f}" rx="1.5" fill="#39D353" class="scan"/>
-  {snake_svg}
+  <!-- Laser Beams & Impact Flashes -->
+  {''.join(lasers)}
 
-  <!-- Footer Metadata & Legend -->
-  <text x="42" y="240" class="mono" font-size="9.5" fill="#8B949E">AUTO-UPDATED: {updated_str}  ·  {stats['start_date']} → {stats['end_date']}</text>
+  <!-- Minimal Sleek Fighter Jet Sweeping Across the Void Flight Deck -->
+  <g transform="translate(0, {jet_y:.1f})">
+    <g>
+      <animateTransform attributeName="transform" type="translate" dur="{loop_dur:.1f}s" repeatCount="indefinite"
+        keyTimes="0;{sweep_end:.2f};0.85;0.88;1"
+        values="{x_start:.1f} 0;{x_end:.1f} 0;{x_end + 36:.1f} 0;{x_start - 36:.1f} 0;{x_start:.1f} 0" />
+      <animate attributeName="opacity" dur="{loop_dur:.1f}s" repeatCount="indefinite"
+        keyTimes="0;0.78;0.84;0.90;0.96;1"
+        values="1;1;0;0;1;1" />
+      <!-- Thruster glow -->
+      <polygon points="-4,6 0,15 4,6" fill="#3FB950" class="flame"/>
+      <polygon points="-2,6 0,11 2,6" fill="#F0F6FC" class="flame"/>
+      <!-- Fighter jet silhouette (pointing UP at the green blocks) -->
+      <polygon points="0,-16 -12,4 -4,2 -5,7 5,7 4,2 12,4" fill="#38BDF8" stroke="#F0F6FC" stroke-width="0.9" stroke-linejoin="round"/>
+      <!-- Cockpit canopy -->
+      <ellipse cx="0" cy="-6" rx="2.2" ry="4" fill="#0D1117"/>
+      <!-- Nose cannon tip -->
+      <circle cx="0" cy="-16" r="1.4" fill="#F0F6FC"/>
+    </g>
+  </g>
+
+  <!-- Minimal Footer -->
+  <text x="64" y="270" class="mono" font-size="9" fill="#6E7681">{html.escape(username)} · {stats['start_date']} → {stats['end_date']} · updated {updated_str}</text>
   {''.join(legend_els)}
 </svg>
 """
