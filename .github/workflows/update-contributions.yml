@@ -21,9 +21,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate live contributions & streak SVG
+      - name: Generate live contributions SVG
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_STATS_TOKEN || secrets.GITHUB_TOKEN }}
           GH_USERNAME: Sarthakkapadne
           OUTPUT_PATH: assets/contributions.svg
         run: python3 scripts/update_contrib_card.py
