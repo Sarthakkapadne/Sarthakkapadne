@@ -14,8 +14,10 @@ from pathlib import Path
 
 USERNAME = os.environ.get("GH_USERNAME", "Sarthakkapadne")
 OUTPUT_PATH = Path(os.environ.get("OUTPUT_PATH", "assets/contributions.svg"))
-START_DATE = os.environ.get("START_DATE", "2026-01-01")
-END_DATE = os.environ.get("END_DATE", "2026-12-31")
+_CURRENT_YEAR = dt.datetime.now(dt.timezone.utc).year
+START_DATE = os.environ.get("START_DATE", f"{_CURRENT_YEAR}-01-01")
+END_DATE = os.environ.get("END_DATE", f"{_CURRENT_YEAR}-12-31")
+DISPLAY_YEAR = START_DATE[:4]
 
 
 def fetch_via_graphql(username: str, token: str) -> list[dict]:
@@ -119,7 +121,7 @@ def compute_stats(days: list[dict]) -> dict:
     days_sorted = sorted(days, key=lambda d: d["date"])
     return {
         "total": sum(d["count"] for d in days_sorted),
-        "active_days": sum(1 for d in days_sorted if d["count"] > 0 or d["level"] > 0),
+        "active_days": sum(1 for d in days_sorted if d["count"] > 0),
         "start_date": days_sorted[0]["date"] if days_sorted else START_DATE,
         "end_date": days_sorted[-1]["date"] if days_sorted else END_DATE,
     }
@@ -129,7 +131,7 @@ def render_svg(stats: dict, username: str) -> str:
     svg_w = 920
     svg_h = 74
     cards = [
-        ("CONTRIBUTIONS (2026)", str(stats["total"]), "#39D353"),
+        (f"CONTRIBUTIONS ({DISPLAY_YEAR})", str(stats["total"]), "#39D353"),
         ("ACTIVE DAYS", str(stats["active_days"]), "#38BDF8"),
     ]
     card_w = 240
@@ -145,7 +147,7 @@ def render_svg(stats: dict, username: str) -> str:
             f'<text x="16" y="38" class="mono" font-size="18" font-weight="700" fill="{color}">{val}</text>'
             f"</g>"
         )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w} {svg_h}" width="{svg_w}" height="{svg_h}" role="img" aria-label="2026 GitHub contributions summary for {html.escape(username)}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w} {svg_h}" width="{svg_w}" height="{svg_h}" role="img" aria-label="{DISPLAY_YEAR} GitHub contributions summary for {html.escape(username)}">
   <style>
     .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }}
   </style>
