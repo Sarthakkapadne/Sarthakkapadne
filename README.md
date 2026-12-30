@@ -128,7 +128,7 @@
 <br />
 
 <div align="center">
-  <img src="./assets/contributions.svg?v=6" alt="2026 GitHub Contributions & Active Days" width="100%" />
+  <img src="./assets/contributions.svg?v=7" alt="GitHub Contributions & Active Days" width="100%" />
   <br />
   <img src="./assets/space-shooter.gif?v=1" alt="GitHub Space Shooter Contributions Animation" width="100%" />
 </div>
